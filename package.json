@@ -1,0 +1,99 @@
+{
+  "name": "oeqa01",
+  "version": "1.0.0",
+  "description": "Elite QA Automation Framework with Claude Code",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "test:e2e:all": "playwright test --project=chromium --project=firefox --project=webkit --project=mobile",
+    "test:e2e:critical": "playwright test --grep @critical",
+    "test:visual": "playwright test tests/visual",
+    "test:a11y": "playwright test tests/accessibility",
+    "test:performance": "playwright test tests/performance",
+    "test:all": "npm run test:unit && npm run test:integration && npm run test:e2e",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "test:changed": "vitest run --changed",
+    "test:debug": "vitest --inspect-brk --no-coverage",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:analyze-trends": "node scripts/analyze-test-trends.js",
+    "test:analyze-flaky": "node scripts/analyze-flaky-tests.js",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "lint:fix": "eslint . --ext .js,.jsx,.ts,.tsx --fix",
+    "lint:affected": "eslint $(git diff --name-only --diff-filter=d origin/main | grep -E '\\.(js|jsx|ts|tsx)$' | xargs)",
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,json,md}\"",
+    "coverage:generate": "vitest run --coverage",
+    "coverage:report": "vitest run --coverage --reporter=html",
+    "coverage:upload": "codecov",
+    "coverage:merge": "node scripts/merge-coverage.js",
+    "coverage:diff": "node scripts/coverage-diff.js",
+    "rag:index": "node scripts/rag/index.js",
+    "rag:search": "node scripts/rag/search.js",
+    "rag:add-pattern": "node scripts/rag/add-pattern.js",
+    "rag:chunk": "node scripts/rag/chunk.js",
+    "rag:embed": "node scripts/rag/embed.js",
+    "notify:test-success": "node scripts/notifications/google-chat.js test-success",
+    "notify:test-fail": "node scripts/notifications/google-chat.js test-failure",
+    "notify:bug": "node scripts/notifications/google-chat.js bug-detected",
+    "notify:coverage-drop": "node scripts/notifications/google-chat.js coverage-drop",
+    "notify:deployment": "node scripts/notifications/google-chat.js deployment",
+    "build": "echo 'Build your application here'",
+    "start": "echo 'Start your application here'",
+    "start:test": "echo 'Start application in test mode'",
+    "db:migrate": "echo 'Run database migrations'",
+    "logs:collect": "node scripts/collect-logs.js",
+    "trace:generate": "node scripts/generate-trace.js",
+    "metrics:collect": "node scripts/collect-metrics.js",
+    "prepare": "husky install || true"
+  },
+  "keywords": [
+    "qa",
+    "testing",
+    "automation",
+    "playwright",
+    "vitest",
+    "claude-code",
+    "ci-cd"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.47.0",
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vitest/coverage-v8": "^2.0.0",
+    "@vitest/ui": "^2.0.0",
+    "axe-playwright": "^2.0.0",
+    "codecov": "^3.8.3",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-playwright": "^1.6.0",
+    "husky": "^9.0.0",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.3.0",
+    "supertest": "^7.0.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md}": [
+      "prettier --write"
+    ]
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

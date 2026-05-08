@@ -1,0 +1,134 @@
+{
+  "$schema": "https://claude.ai/schemas/mcp-config.json",
+  "version": "1.0",
+  "description": "MCP server configuration for OEQA01 QA automation",
+
+  "mcpServers": {
+    "playwright": {
+      "description": "Browser automation and E2E testing",
+      "enabled": true,
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp-server@latest"],
+      "env": {
+        "PLAYWRIGHT_HEADLESS": "true",
+        "PLAYWRIGHT_TIMEOUT": "30000"
+      },
+      "triggers": [
+        "e2e test",
+        "browser automation",
+        "visual test",
+        "accessibility test",
+        "user flow"
+      ],
+      "capabilities": [
+        "browser_navigate",
+        "browser_click",
+        "browser_type",
+        "browser_snapshot",
+        "browser_take_screenshot",
+        "browser_network_requests",
+        "browser_console_messages",
+        "browser_evaluate"
+      ]
+    },
+
+    "filesystem": {
+      "description": "File system operations for test artifacts",
+      "enabled": true,
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/carlosmega/Documents/oeqa01"],
+      "capabilities": [
+        "read_file",
+        "write_file",
+        "list_directory",
+        "create_directory",
+        "delete_file"
+      ]
+    },
+
+    "github": {
+      "description": "GitHub integration for issues, PRs, and CI/CD",
+      "enabled": true,
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+      },
+      "triggers": [
+        "create issue",
+        "pr comment",
+        "github action"
+      ],
+      "capabilities": [
+        "create_issue",
+        "comment_on_pr",
+        "get_pr_status",
+        "trigger_workflow"
+      ]
+    },
+
+    "fetch": {
+      "description": "HTTP requests for API testing",
+      "enabled": true,
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-fetch"],
+      "triggers": [
+        "api test",
+        "http request",
+        "endpoint test"
+      ],
+      "capabilities": [
+        "fetch_url",
+        "post_request",
+        "put_request",
+        "delete_request"
+      ]
+    },
+
+    "database": {
+      "description": "Database queries for integration testing",
+      "enabled": false,
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres"],
+      "env": {
+        "DATABASE_URL": "${DATABASE_URL}"
+      },
+      "triggers": [
+        "database test",
+        "sql query",
+        "data validation"
+      ],
+      "capabilities": [
+        "execute_query",
+        "run_migration",
+        "seed_data"
+      ]
+    },
+
+    "memory": {
+      "description": "Memory storage for test context and state",
+      "enabled": true,
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "capabilities": [
+        "store_memory",
+        "retrieve_memory",
+        "search_memory"
+      ]
+    }
+  },
+
+  "toolSearch": {
+    "enabled": true,
+    "description": "Automatically discovers and loads MCP servers based on context",
+    "strategy": "lazy-load",
+    "cache": true
+  },
+
+  "settings": {
+    "maxConcurrentServers": 3,
+    "serverTimeout": 30000,
+    "retryOnError": true,
+    "logLevel": "info"
+  }
+}

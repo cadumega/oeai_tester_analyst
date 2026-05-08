@@ -1,0 +1,178 @@
+{
+  "$schema": "https://claude.ai/schemas/hooks-config.json",
+  "version": "1.0",
+  "description": "Automation hooks for OEQA01 project",
+
+  "hooks": {
+    "pre-commit": {
+      "description": "Run linting and tests before commit",
+      "commands": [
+        "npm run lint",
+        "npm run test:unit -- --run",
+        "npm run test:changed"
+      ],
+      "stopOnError": true,
+      "notify": {
+        "onError": "google-chat"
+      }
+    },
+
+    "post-commit": {
+      "description": "Update coverage report after commit",
+      "commands": [
+        "npm run coverage:generate",
+        "npm run coverage:upload"
+      ],
+      "stopOnError": false
+    },
+
+    "after-test-fail": {
+      "description": "Auto-debug and create bug report when tests fail",
+      "commands": [
+        "npm run test:debug -- --failed",
+        "npm run test:trace"
+      ],
+      "notify": {
+        "onComplete": "google-chat",
+        "includeDetails": true
+      },
+      "triggerSkill": "bug-analyzer"
+    },
+
+    "after-test-generation": {
+      "description": "Run newly generated tests automatically",
+      "commands": [
+        "npm run test:new",
+        "npm run coverage:diff"
+      ],
+      "notify": {
+        "onSuccess": "google-chat"
+      }
+    },
+
+    "pre-deploy": {
+      "description": "Run full test suite before deployment",
+      "commands": [
+        "npm run build",
+        "npm run test:all",
+        "npm run test:e2e:critical"
+      ],
+      "stopOnError": true,
+      "notify": {
+        "onError": "google-chat",
+        "severity": "critical"
+      }
+    },
+
+    "post-deploy": {
+      "description": "Run smoke tests after deployment",
+      "commands": [
+        "npm run test:smoke",
+        "npm run test:e2e:health"
+      ],
+      "notify": {
+        "onComplete": "google-chat",
+        "includeMetrics": true
+      }
+    },
+
+    "on-bug-detected": {
+      "description": "Trigger when bug is detected in logs or monitoring",
+      "triggerSkill": "bug-analyzer",
+      "commands": [
+        "npm run logs:collect",
+        "npm run trace:generate"
+      ],
+      "notify": {
+        "onComplete": "google-chat",
+        "severity": "high",
+        "includeStackTrace": true
+      }
+    },
+
+    "on-coverage-drop": {
+      "description": "Alert when test coverage drops below threshold",
+      "threshold": {
+        "metric": "coverage",
+        "operator": "<",
+        "value": 80
+      },
+      "notify": {
+        "onTrigger": "google-chat",
+        "message": "Coverage dropped below 80%"
+      },
+      "triggerSkill": "test-strategy"
+    },
+
+    "nightly-test-run": {
+      "description": "Comprehensive test suite run (scheduled)",
+      "schedule": "0 2 * * *",
+      "commands": [
+        "npm run test:all",
+        "npm run test:e2e:full",
+        "npm run test:performance",
+        "npm run test:visual"
+      ],
+      "notify": {
+        "onComplete": "google-chat",
+        "includeReport": true
+      }
+    },
+
+    "on-pr-opened": {
+      "description": "Run tests on pull request",
+      "trigger": "github:pull_request:opened",
+      "commands": [
+        "npm run test:affected",
+        "npm run lint:affected"
+      ],
+      "notify": {
+        "onComplete": "github-comment"
+      }
+    },
+
+    "after-agent-complete": {
+      "description": "Cleanup and report after agent finishes work",
+      "commands": [
+        "npm run coverage:report",
+        "npm run metrics:collect"
+      ],
+      "notify": {
+        "onComplete": "google-chat"
+      }
+    }
+  },
+
+  "notifications": {
+    "google-chat": {
+      "enabled": true,
+      "webhook": "${GOOGLE_CHAT_WEBHOOK_URL}",
+      "includeThreading": true,
+      "mentionOnError": ["@carlos"]
+    },
+
+    "github-comment": {
+      "enabled": true,
+      "token": "${GITHUB_TOKEN}",
+      "includeArtifacts": true
+    },
+
+    "slack": {
+      "enabled": false,
+      "webhook": "${SLACK_WEBHOOK_URL}",
+      "channel": "#qa-alerts"
+    }
+  },
+
+  "thresholds": {
+    "coverage": {
+      "unit": 80,
+      "integration": 70,
+      "e2e": 60
+    },
+    "performance": {
+      "maxResponseTime": 200,
+      "maxLoadTime": 3000
+    }
+  }
+}
